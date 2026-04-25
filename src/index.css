@@ -1,0 +1,36 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;500&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  body {
+    @apply bg-[#0A0A0A] text-white font-sans antialiased;
+  }
+}
+
+.huge-text {
+  font-size: clamp(3.5rem, 12vw, 120px);
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  line-height: 0.9;
+}
+
+.cell-border {
+  @apply border border-[#222];
+}
+
+.accent-green {
+  color: #00FF66;
+}
+
+.bg-accent-green {
+  background-color: #00FF66;
+}
+
+.text-micro {
+  @apply text-[10px] font-bold uppercase tracking-[0.2em] opacity-50;
+}

@@ -1,0 +1,75 @@
+{
+  "entities": {
+    "user": {
+      "title": "User Profile",
+      "description": "User account information and preferences",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "displayName": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email"]
+    },
+    "transaction": {
+      "title": "Financial Transaction",
+      "description": "Income or expense record",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "description": { "type": "string" },
+        "amount": { "type": "number" },
+        "date": { "type": "string" },
+        "category": { "type": "string" },
+        "type": { "type": "string", "enum": ["income", "expense"] }
+      },
+      "required": ["userId", "description", "amount", "date", "category", "type"]
+    },
+    "goal": {
+      "title": "Financial Goal",
+      "description": "Savings target",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "targetAmount": { "type": "number" },
+        "currentAmount": { "type": "number" },
+        "deadline": { "type": "string" }
+      },
+      "required": ["userId", "title", "targetAmount", "currentAmount", "deadline"]
+    },
+    "reminder": {
+      "title": "Payment Reminder",
+      "description": "Notification for recurring payments",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "amount": { "type": "number" },
+        "dueDate": { "type": "string" },
+        "isPaid": { "type": "boolean" }
+      },
+      "required": ["userId", "title", "amount", "dueDate", "isPaid"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "user",
+      "description": "User profile collection"
+    },
+    "/users/{userId}/transactions/{transactionId}": {
+      "schema": "transaction",
+      "description": "User's financial transactions"
+    },
+    "/users/{userId}/goals/{goalId}": {
+      "schema": "goal",
+      "description": "User's financial goals"
+    },
+    "/users/{userId}/reminders/{reminderId}": {
+      "schema": "reminder",
+      "description": "User's payment reminders"
+    }
+  }
+}

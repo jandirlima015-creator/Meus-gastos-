@@ -1,0 +1,96 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidUser(data) {
+      return data.uid == request.auth.uid && 
+             data.email == request.auth.token.email &&
+             data.email is string &&
+             data.keys().hasAll(['uid', 'email']) &&
+             data.keys().size() <= 6;
+    }
+
+    function isValidTransaction(data) {
+      return data.userId == request.auth.uid &&
+             data.description is string && data.description.size() <= 200 &&
+             data.amount is number && data.amount > 0 &&
+             data.date is string &&
+             data.category is string &&
+             data.type in ['income', 'expense'];
+    }
+
+    function isValidGoal(data) {
+      return data.userId == request.auth.uid &&
+             data.title is string && data.title.size() <= 100 &&
+             data.targetAmount is number && data.targetAmount > 0 &&
+             data.currentAmount is number &&
+             data.deadline is string;
+    }
+
+    function isValidReminder(data) {
+      return data.userId == request.auth.uid &&
+             data.title is string && data.title.size() <= 100 &&
+             data.amount is number &&
+             data.dueDate is string &&
+             data.isPaid is bool;
+    }
+
+    // Collection matches
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidUser(incoming());
+      allow update: if isOwner(userId) && isValidUser(incoming()) && 
+                    incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL']);
+
+      match /transactions/{transactionId} {
+        allow list, get: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidTransaction(incoming());
+        allow update: if isOwner(userId) && isValidTransaction(incoming()) &&
+                      incoming().userId == existing().userId;
+        allow delete: if isOwner(userId);
+      }
+
+      match /goals/{goalId} {
+        allow list, get: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidGoal(incoming());
+        allow update: if isOwner(userId) && isValidGoal(incoming()) &&
+                      incoming().userId == existing().userId;
+        allow delete: if isOwner(userId);
+      }
+
+      match /reminders/{reminderId} {
+        allow list, get: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidReminder(incoming());
+        allow update: if isOwner(userId) && isValidReminder(incoming()) &&
+                      incoming().userId == existing().userId &&
+                      incoming().diff(existing()).affectedKeys().hasOnly(['isPaid', 'title', 'amount', 'dueDate']);
+        allow delete: if isOwner(userId);
+      }
+    }
+  }
+}
